@@ -44,7 +44,8 @@ interface Story {
 }
 
 export async function criarStory({ prefixo, nome, porcentagem, variacao, data, fonte, link, pintarCena }: Story): Promise<Blob> {
-  await document.fonts.load("100px Anta");
+  const fonte100 = `100px ${getComputedStyle(document.body).fontFamily}`;
+  await document.fonts.load(fonte100);
   const canvas = document.createElement("canvas");
   canvas.width = LARGURA;
   canvas.height = ALTURA;
@@ -56,9 +57,9 @@ export async function criarStory({ prefixo, nome, porcentagem, variacao, data, f
 
   /** Escreve reduzindo a fonte até caber na largura */
   const escrever = (texto: string, x: number, y: number, tamanho: number, max: number, cor = "white") => {
-    ctx.font = `${tamanho}px Anta`;
+    ctx.font = fonte100.replace("100px", `${tamanho}px`);
     const final = Math.min(tamanho, (tamanho * max) / ctx.measureText(texto).width);
-    ctx.font = `${final}px Anta`;
+    ctx.font = fonte100.replace("100px", `${final}px`);
     ctx.fillStyle = cor;
     ctx.fillText(texto, x, y);
   };

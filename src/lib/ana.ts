@@ -59,7 +59,7 @@ async function buscarDia(instante: Date): Promise<MedicaoAna[]> {
         tipoSistema: SISTEMA_DF,
     });
     const resposta = await fetch(`${API_URL}?${params}`, {
-        cache: "no-store",
+        next: { revalidate: 1800 },
         signal: AbortSignal.timeout(15000),
     });
     if (!resposta.ok) throw new Error(`API da ANA respondeu ${resposta.status}`);

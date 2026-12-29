@@ -2,46 +2,28 @@
 import Cena, { Fotografar } from "@/components/Cena";
 import Compartilhar from "@/components/Compartilhar";
 import PainelClima from "@/components/PainelClima";
-import { Clima, Dados, MedicaoComparada, ReservatorioId } from "@/interfaces/interface";
+import { Clima, Dados } from "@/interfaces/interface";
+import { PADRAO, RESERVATORIOS } from "@/lib/reservatorios";
 import { CLIMA_URL, FONTE_URL, SITE_URL } from "@/lib/site";
 import { criarStory, ENQUADRAMENTO } from "@/lib/story";
+import { descreverDiferenca, descreverVariacao, numero } from "@/lib/texto";
 import { Aba, Abas, Acoes, Cabecalho, Chave, Chaves, Fonte, Main, Medicao, Subtitulo, TentarDeNovo, Titulo, Variacao } from "@/styles/styles";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-
-const reservatorios: { id: ReservatorioId; rota: string; nome: string; titulo: string }[] = [
-  { id: "santaMaria", rota: "/", nome: "Santa Maria", titulo: "Barragem de Santa Maria" },
-  { id: "descoberto", rota: "/descoberto", nome: "Descoberto", titulo: "Barragem do Descoberto" },
-];
 
 const CHAVE_COMPARAR = "agua-capital:comparar-ano";
 
 /** O "agora" da Open-Meteo muda a cada 15 minutos */
 const ATUALIZAR_CLIMA_MS = 15 * 60 * 1000;
 
-const numero = (valor: number) => valor.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
-
-function descreverVariacao({ volumePorc, semanaPassada }: MedicaoComparada): string | null {
-  if (!semanaPassada) return null;
-  const { diasAtras } = semanaPassada;
-  return `${descreverDiferenca(volumePorc, semanaPassada.volumePorc)} em ${diasAtras === 1 ? "1 dia" : `${diasAtras} dias`}`;
-}
-
-function descreverDiferenca(atual: number, anterior: number): string {
-  const diferenca = Math.round((atual - anterior) * 100) / 100;
-  if (diferenca === 0) return "Ficou estável";
-
-  const pontos = Math.abs(diferenca);
-  return `${diferenca > 0 ? "Subiu" : "Desceu"} ${numero(pontos)} ${pontos < 2 ? "ponto" : "pontos"}`;
-}
-
 /**
  * Fica no layout, e não em cada página: assim, ao trocar de reservatório, a mesma
  * água sobe ou desce até o outro nível em vez de a cena recomeçar.
  */
-export default function Reservatorio() {
-  const [dados, setDados] = useState<Dados>();
+export default function Reservatorio({ iniciais }: { iniciais: Dados | null }) {
+  // O servidor manda a última medição que tem; o navegador confere se já saiu outra
+  const [dados, setDados] = useState(iniciais);
   const [erro, setErro] = useState(false);
   const [comparar, setComparar] = useState(false);
   const cabecalho = useRef<HTMLElement>(null);
@@ -85,7 +67,7 @@ export default function Reservatorio() {
     } catch {}
   };
 
-  const atual = reservatorios.find((r) => r.rota === rota) ?? reservatorios[0];
+  const atual = Object.values(RESERVATORIOS).find((r) => r.rota === rota) ?? PADRAO;
   const medicao = dados?.[atual.id];
   const variacao = medicao && descreverVariacao(medicao);
 
@@ -113,7 +95,7 @@ export default function Reservatorio() {
     };
   }, [verClima, buscarClima]);
 
-  const link = SITE_URL + (atual.rota === "/" ? "" : atual.rota);
+  const link = SITE_URL + (rota === "/" ? "" : atual.rota);
 
   return (
     <Main>
@@ -122,13 +104,14 @@ export default function Reservatorio() {
       </Cena>
       <Cabecalho ref={cabecalho}>
         <div>
-          <Titulo key={atual.id}>{atual.titulo}</Titulo>
-          <Subtitulo>Acompanhe os níveis dos reservatórios do DF</Subtitulo>
+          {/* O título principal da página inicial é o assunto dela: os dois reservatórios */}
+          <Titulo key={atual.id} as={rota === "/" ? "p" : "h1"}>{atual.titulo}</Titulo>
+          <Subtitulo as={rota === "/" ? "h1" : "p"}>Nível dos reservatórios do DF hoje</Subtitulo>
         </div>
         <Acoes>
           <Abas aria-label="Reservatórios">
-            {reservatorios.map((r) => (
-              <Aba key={r.id} href={r.rota} as={Link} aria-current={r === atual ? "page" : undefined}>
+            {Object.values(RESERVATORIOS).map((r) => (
+              <Aba key={r.id} href={r.rota} as={Link} scroll={false} aria-current={r === atual ? "page" : undefined}>
                 {r.nome}
               </Aba>
             ))}
@@ -178,7 +161,7 @@ export default function Reservatorio() {
           </Chaves>
         )}
         <div role="status">
-          {erro ? (
+          {erro && !medicao ? (
             <>
               <p>Não foi possível obter os dados da ANA.</p>
               <TentarDeNovo type="button" onClick={() => buscar()}>Tentar de novo</TentarDeNovo>

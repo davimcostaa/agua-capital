@@ -86,7 +86,7 @@ export async function buscarClima(): Promise<Clima> {
         forecast_days: "7",
     });
     const resposta = await fetch(`${API_URL}?${params}`, {
-        cache: "no-store",
+        next: { revalidate: 900 },
         signal: AbortSignal.timeout(15000),
     });
     if (!resposta.ok) throw new Error(`Open-Meteo respondeu ${resposta.status}`);

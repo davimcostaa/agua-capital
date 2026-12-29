@@ -1,4 +1,5 @@
 import { ClimaReservatorio, MedicaoComparada } from "@/interfaces/interface";
+import { descreverPrevisao, milimetros as mm, preverChuva } from "@/lib/texto";
 import { BarraChuva, Chuvas, Painel, TentarDeNovo } from "@/styles/styles";
 
 interface Props {
@@ -9,8 +10,6 @@ interface Props {
   erro: boolean;
   tentar: () => void;
 }
-
-const mm = (valor: number) => valor.toLocaleString("pt-BR", { maximumFractionDigits: valor < 10 ? 1 : 0 });
 
 const diaDaSemana = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", { weekday: "short", timeZone: "UTC" }).format(new Date(iso)).replace(".", "");
@@ -39,8 +38,7 @@ export default function PainelClima({ clima, medicao, variacao, erro, tentar }: 
     );
   }
 
-  const previsao = clima.dias.filter((d) => d.data >= clima.hoje);
-  const total = previsao.reduce((soma, d) => soma + (d.chuvaMm ?? 0), 0);
+  const { previsao } = preverChuva(clima);
   // Escala mínima de 10 mm: uma garoa não pode parecer temporal
   const maximo = Math.max(10, ...previsao.map((d) => d.chuvaMm ?? 0));
   const passada = chuvaDoPeriodo(clima, medicao);
@@ -48,7 +46,7 @@ export default function PainelClima({ clima, medicao, variacao, erro, tentar }: 
   return (
     <Painel aria-label="Clima no reservatório">
       <h2>{clima.agora.temperatura} °C, {clima.agora.descricao.toLowerCase()}</h2>
-      <p>{total < 0.5 ? "Sem chuva prevista" : `${mm(total)} mm de chuva previstos`} em {previsao.length} dias</p>
+      <p>{descreverPrevisao(clima)}</p>
       <Chuvas>
         {previsao.map((d) => {
           const chuva = d.chuvaMm ?? 0;

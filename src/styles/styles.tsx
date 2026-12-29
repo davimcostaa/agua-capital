@@ -20,8 +20,9 @@ export const Main = styled.main`
     display: grid;
     grid-template-rows: auto 1fr;
     width: 100%;
-    height: 100vh;
-    height: 100dvh;
+    /* Deixa à vista o começo do texto abaixo da cena */
+    height: calc(100vh - 52px);
+    height: calc(100dvh - 52px);
     overflow: hidden;
     color: white;
 
@@ -71,6 +72,8 @@ export const Titulo = styled.h1`
 
 export const Subtitulo = styled.p`
     margin: 4px 0 0;
+    font-weight: 400;
+    line-height: 1.4;
     font-size: clamp(0.8125rem, 0.75rem + 0.25vw, 0.9375rem);
     color: #c3dcee;
     text-shadow: ${SOMBRA_TEXTO};

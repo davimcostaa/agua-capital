@@ -155,6 +155,7 @@ export default function Cena({ porcentagem, anoPassado, ceu, topo, rodape, foto,
     let tempo = 0;
     let anterior = 0;
     let quadro = 0;
+    let visivel = true;
     let inicio = 0;
     let intervalos: number[] = [];
     let ponteiro: { x: number; y: number; t: number } | null = null;
@@ -346,7 +347,7 @@ export default function Cena({ porcentagem, anoPassado, ceu, topo, rodape, foto,
         const texto = nivel === destino ? formatar(alvo.current, 0) : formatar(nivel / passo, 2);
         if (numeroRef.current.textContent !== texto) numeroRef.current.textContent = texto;
       }
-      if (!parado) agendar();
+      if (!parado && visivel) agendar();
     };
     const agendar = () => {
       if (!quadro) quadro = requestAnimationFrame(desenhar);
@@ -403,6 +404,12 @@ export default function Cena({ porcentagem, anoPassado, ceu, topo, rodape, foto,
       cancelAnimationFrame(quadro);
       desenhar(performance.now());
     };
+    // Fora da tela, com a página rolada até o texto, a animação para
+    const observador = new IntersectionObserver(([entrada]) => {
+      visivel = entrada.isIntersecting;
+      if (visivel) agendar();
+    });
+    observador.observe(canvas);
     redesenhar.current = agendar;
     agendar();
     window.addEventListener("resize", agendar);
@@ -413,6 +420,7 @@ export default function Cena({ porcentagem, anoPassado, ceu, topo, rodape, foto,
 
     return () => {
       cancelAnimationFrame(quadro);
+      observador.disconnect();
       redesenhar.current = undefined;
       foto.current = null;
       window.removeEventListener("resize", agendar);
