@@ -1,14 +1,13 @@
 # Água Capital
 
 Aplicação desenvolvida em NextJs para acompanhamento dos níveis dos reservatórios do DF.
-Os dados estão em armazenados um banco MongoDB e são provenientes da Agência Nacional de Águas e Saneamento Básico. 
+Os dados, atualizados diariamente, vêm da API do [SAR](https://www.ana.gov.br/sar/outros-sistemas-hidricos/df), da Agência Nacional de Águas e Saneamento Básico (ANA). O clima de agora e a previsão de chuva em cada reservatório vêm da [Open-Meteo](https://open-meteo.com).
 
 ## Linguagens e tecnologias
 
 ![React-Icon](https://shields.io/badge/react-black?logo=react&style=for-the-badge)
 ![image](https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
 ![image](https://img.shields.io/badge/typescript-blue?style=for-the-badge&logo=typescript&logoColor=white)
-![image](https://shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=000&style=for-the-badge)
 
 
 ### Bibliotecas
