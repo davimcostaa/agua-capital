@@ -16,4 +16,4 @@ Os dados, atualizados diariamente, vêm da API do [SAR](https://www.ana.gov.br/s
 
 ![image](https://github.com/davimcostaa/agua-capital/assets/92067624/6f3caee4-b809-4c7d-998e-5d37d4d5a9a1)
 
-🔗 [Acesse](https://agua-capital.vercel.app)
+🔗 [Acesse](https://agua-capital-flax.vercel.app)
