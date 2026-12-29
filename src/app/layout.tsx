@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   title: "Água Capital",
   applicationName: "Água Capital",
   description: "Nível dos reservatórios do Descoberto e de Santa Maria, no Distrito Federal",
+  // Prova ao Google Search Console que o site é nosso; tirar daqui desfaz a verificação
+  verification: { google: "D31JSSRFZJwTmoEQmUGaBwUQKov1_GaWT8VERLyiQ5s" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
 };
 
